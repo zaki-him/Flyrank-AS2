@@ -34,7 +34,10 @@ app.get("/health", (req, res) => {
 });
 
 app.get("/tasks", (req, res) => {
-  const tasks = getTasks();
+  const search = req.query.search;
+  const done = req.query.done === "true" ? true : req.query.done === "false" ? false : undefined;
+
+  const tasks = getTasks({ search, done });
   res.status(200).json(tasks);
 });
 
