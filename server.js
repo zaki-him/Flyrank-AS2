@@ -2,7 +2,7 @@ import express from "express";
 import swaggerUi from "swagger-ui-express";
 import { createRequire } from "module";
 import Database from "better-sqlite3";
-
+import { getTasks, getTaskById, createTask } from "./database/tasks.services.js";
 const require = createRequire(import.meta.url);
 const openapiSpec = require("./openapi.json");
 
@@ -11,9 +11,9 @@ app.use(express.json());
 
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapiSpec));
 
-const db = new Database("tasks.db")
+export const db = new Database("tasks.db")
 
-db.exec("CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY, title TEXT, done BOOLEAN)")
+db.exec("CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, done BOOLEAN)")
 
 app.get("/", (req, res) => {
   res.json({
@@ -34,12 +34,13 @@ app.get("/health", (req, res) => {
 });
 
 app.get("/tasks", (req, res) => {
+  const tasks = getTasks();
   res.status(200).json(tasks);
 });
 
 app.get("/tasks/:id", (req, res) => {
   const id = parseInt(req.params.id, 10);
-  const task = tasks.find((t) => t.id === id);
+  const task = getTaskById(id);
 
   if (!task) {
     return res.status(404).json({ error: `Task ${id} not found` });
@@ -48,22 +49,6 @@ app.get("/tasks/:id", (req, res) => {
   res.status(200).json(task);
 });
 
-app.post("/tasks", (req, res) => {
-  const { title } = req.body || {};
-
-  if (!title || typeof title !== "string" || title.trim() === "") {
-    return res.status(400).json({ error: "Title is required and cannot be empty" });
-  }
-
-  const newTask = {
-    id: nextId++,
-    title: title.trim(),
-    done: false,
-  };
-
-  tasks.push(newTask);
-  res.status(201).json(newTask);
-});
 
 app.put("/tasks/:id", (req, res) => {
   const id = parseInt(req.params.id, 10);
