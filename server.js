@@ -49,6 +49,16 @@ app.get("/tasks/:id", (req, res) => {
   res.status(200).json(task);
 });
 
+app.post("/tasks", (req, res) => {
+  const { title, done } = req.body || {};
+
+  if (!title || typeof title !== "string" || title.trim() === "") {
+    return res.status(400).json({ error: "Title is required and cannot be empty" });
+  }
+
+  const newTask = createTask({ title: title.trim(), done: typeof done === "boolean" ? done : false });
+  res.status(201).json(newTask);
+});
 
 app.put("/tasks/:id", (req, res) => {
   const id = parseInt(req.params.id, 10);

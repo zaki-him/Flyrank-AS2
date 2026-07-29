@@ -8,3 +8,8 @@ export const getTaskById = (id) => {
   return db.prepare("SELECT * FROM tasks WHERE id = ?").get(id);
 };
 
+export const createTask = (task) => {
+  return db
+    .prepare("INSERT INTO tasks (title, done) VALUES (?, ?)")
+    .run(task.title, task.done ? 1 : 0);
+};
