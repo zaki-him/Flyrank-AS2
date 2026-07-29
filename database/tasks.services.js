@@ -13,3 +13,13 @@ export const createTask = (task) => {
     .prepare("INSERT INTO tasks (title, done) VALUES (?, ?)")
     .run(task.title, task.done ? 1 : 0);
 };
+
+export const updateTask = (id, task) => {
+  return db
+    .prepare("UPDATE tasks SET title = ?, done = ? WHERE id = ?")
+    .run(task.title, task.done ? 1 : 0, id);
+}
+
+export const deleteTask = (id) => {
+  return db.prepare("DELETE FROM tasks WHERE id = ?").run(id);
+}

@@ -2,7 +2,7 @@ import express from "express";
 import swaggerUi from "swagger-ui-express";
 import { createRequire } from "module";
 import Database from "better-sqlite3";
-import { getTasks, getTaskById, createTask } from "./database/tasks.services.js";
+import { getTasks, getTaskById, createTask, updateTask, deleteTask } from "./database/tasks.services.js";
 const require = createRequire(import.meta.url);
 const openapiSpec = require("./openapi.json");
 
@@ -62,37 +62,24 @@ app.post("/tasks", (req, res) => {
 
 app.put("/tasks/:id", (req, res) => {
   const id = parseInt(req.params.id, 10);
-  const taskIndex = tasks.findIndex((t) => t.id === id);
-
-  if (taskIndex === -1) {
-    return res.status(404).json({ error: `Task ${id} not found` });
-  }
-
   const { title, done } = req.body || {};
 
-  if (!title || typeof title !== "string" || title.trim() === "") {
-    return res.status(400).json({ error: "Title is required and cannot be empty" });
-  }
+  const task = getTaskById(id);
 
-  const updatedTask = {
-    id,
-    title: title.trim(),
-    done: typeof done === "boolean" ? done : tasks[taskIndex].done,
-  };
+  if (!task) return res.status(404).json({ error: `Task ${id} not found` });
 
-  tasks[taskIndex] = updatedTask;
+  const updatedTask = updateTask(id, { title: title || task.title, done: typeof done === "boolean" ? done : task.done});
+
   res.status(200).json(updatedTask);
 });
 
 app.delete("/tasks/:id", (req, res) => {
   const id = parseInt(req.params.id, 10);
-  const taskIndex = tasks.findIndex((t) => t.id === id);
+  const task = getTaskById(id);
 
-  if (taskIndex === -1) {
-    return res.status(404).json({ error: `Task ${id} not found` });
-  }
+  if (!task) return res.status(404).json({ error: `Task ${id} not found` });
 
-  tasks.splice(taskIndex, 1);
+  deleteTask(id);
   res.status(204).send();
 });
 
